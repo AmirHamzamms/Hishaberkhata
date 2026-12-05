@@ -18,6 +18,10 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - run: npx @capacitor/assets generate --android || true
+      - name: Add print support
+        run: |
+          mkdir -p android/app/src/main/java/com/amir/hisaberkhata
+          cp MainActivity.java android/app/src/main/java/com/amir/hisaberkhata/MainActivity.java
       - run: npx cap sync android
       - name: Fixed signing key and version
         run: |
