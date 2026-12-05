@@ -110,6 +110,28 @@ input:focus{outline:2px solid #8fd0a8;border-color:var(--g1)}
 .sum div:nth-child(4) b{color:#0d9488}
 h3,h3[style]{color:var(--g2)!important}
 #unf button{background:var(--g1);color:#fff}
+/* মাস ক্লোজিং */
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mnav button{border:1px solid var(--gb);background:#fff;color:var(--g2);border-radius:10px;padding:6px 16px;font:inherit;font-size:1rem;cursor:pointer}
+.mnav b{color:var(--g2);font-size:1.05rem}
+.badge{display:inline-block;background:var(--gt);color:var(--g2);border:1px solid var(--gb);border-radius:20px;padding:2px 12px;font-size:.8rem;margin-bottom:6px}
+.note{font-size:.8rem;color:#d63d4a;margin-top:6px}.note.ok{color:var(--g2)}
+.row.big{font-weight:700;background:var(--gt);border-radius:8px;padding:8px;border-bottom:0;margin-top:4px}
+textarea{width:100%;box-sizing:border-box;border:1px solid #bcd7c6;border-radius:10px;padding:8px;font:inherit;font-size:.8rem;background:#fff;color:var(--ink)}
+/* তারিখ বাছাই */
+.dp{cursor:pointer}
+.cal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:center;justify-content:center}
+.cal-box{background:#fff;border-radius:14px;padding:12px;width:min(92vw,340px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-h b{color:var(--g2)}
+.cal-h button{border:0;background:var(--gt);color:var(--g2);border-radius:8px;padding:6px 14px;font:inherit;font-size:1rem;cursor:pointer}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-g span{font-size:.75rem;color:#6b8576;padding:4px 0}
+.cal-g button{border:0;background:transparent;border-radius:8px;padding:9px 0;font:inherit;color:var(--ink);cursor:pointer}
+.cal-g button.td{box-shadow:inset 0 0 0 1px var(--g1)}
+.cal-g button.sel{background:var(--g1);color:#fff}
+.cal-f{display:flex;gap:8px;margin-top:8px}
+.cal-f button{flex:1;border:1px solid var(--gb);background:#fff;color:var(--g2);border-radius:8px;padding:8px;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -121,7 +143,7 @@ h3,h3[style]{color:var(--g2)!important}
     <div id="unf" class="hide"><input id="uni" placeholder="আপনার নাম" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"><button id="unb">✓ সেভ</button></div>
     <div class="bal"><small>এ পর্যন্ত ব্যালান্স</small><b id="bal">৳ ০</b></div>
   </div>
-  <div class="tabs"><button id="t1" class="on">এন্ট্রি</button><button id="t2">রিপোর্ট</button></div>
+  <div class="tabs"><button id="t1" class="on">এন্ট্রি</button><button id="t3">মাস</button><button id="t2">রিপোর্ট</button></div>
 
   <div id="p1">
     <div class="card">
@@ -132,17 +154,35 @@ h3,h3[style]{color:var(--g2)!important}
       <label for="amt">পরিমাণ (৳)</label>
       <input id="amt" type="number" inputmode="decimal" min="0" placeholder="০" autocomplete="off">
       <label for="dt">তারিখ</label>
-      <input id="dt" type="date">
+      <input id="dt" type="text" readonly inputmode="none" class="dp">
+      <div id="amsg" class="note"></div>
     </div>
-    <h3 style="color:var(--gold)">সাম্প্রতিক এন্ট্রি</h3>
+    <h3 style="color:var(--gold)">এই মাসের এন্ট্রি</h3>
     <div class="card" id="recent"></div>
+  </div>
+
+  <div id="p3" class="hide">
+    <div class="card">
+      <div class="mnav"><button id="mp">◀</button><b id="mlab"></b><button id="mn">▶</button></div>
+      <div id="mbadge"></div>
+      <div id="msum"></div>
+      <button class="pbtn" id="mclose"></button>
+    </div>
+    <h3 style="color:var(--gold)">এই মাসের এন্ট্রি</h3>
+    <div class="card" id="mlist"></div>
+    <h3 style="color:var(--gold)">ডেটা ব্যাকআপ</h3>
+    <div class="card">
+      <textarea id="bk" rows="4" placeholder="ব্যাকআপ এখানে আসবে। ফিরিয়ে আনতে ব্যাকআপের লেখা এখানে পেস্ট করুন।" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="dates"><button class="pbtn" id="bkc">ব্যাকআপ নিন</button><button class="pbtn" id="bkr">ফিরিয়ে আনুন</button></div>
+      <div id="bkn" class="note ok"></div>
+    </div>
   </div>
 
   <div id="p2" class="hide">
     <div class="card" id="rep">
       <div class="dates">
-        <div style="flex:1"><label for="from">থেকে</label><input id="from" type="date"></div>
-        <div style="flex:1"><label for="to">পর্যন্ত</label><input id="to" type="date"></div>
+        <div style="flex:1"><label for="from">থেকে</label><input id="from" type="text" readonly inputmode="none" class="dp" placeholder="তারিখ বেছে নিন"></div>
+        <div style="flex:1"><label for="to">পর্যন্ত</label><input id="to" type="text" readonly inputmode="none" class="dp" placeholder="তারিখ বেছে নিন"></div>
       </div>
       <div class="dates" style="margin-top:8px">
         <button class="pbtn" style="margin:0" id="thism">এই মাস</button>
@@ -173,6 +213,13 @@ function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function fdate(s){var p=s.split('-');return bn(+p[2])+'/'+bn(+p[1])+'/'+bn(+p[0]).replace(/,/g,'')}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var closed=[];try{closed=JSON.parse(localStorage.getItem('hisabei_closed')||'[]')}catch(e){closed=[]}
+function saveC(){try{localStorage.setItem('hisabei_closed',JSON.stringify(closed))}catch(e){}}
+function isClosed(d){return closed.indexOf(String(d||'').slice(0,7))>=0}
+function ymKey(y,m){return y+'-'+String(m+1).padStart(2,'0')}
+var MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+var nowD=new Date(),mY=nowD.getFullYear(),mM=nowD.getMonth();
+function msg(t,ok){var m=$('amsg');m.textContent=t||'';m.className='note'+(ok?' ok':'')}
 var TN={bud:'বাজেট',inc:'আয়',exp:'ব্যয়'};
 function setType(t){type=t;$('bb').classList.toggle('on',t=='bud');$('bi').classList.toggle('on',t=='inc');$('be').classList.toggle('on',t=='exp');
  $('catl').textContent=t=='bud'?'বাজেটের খাত':t=='inc'?'আয়ের খাত':'খরচের খাত';
@@ -181,9 +228,10 @@ function total(){return data.reduce(function(s,x){return s+(x.t=='inc'?x.a:x.t==
 function rowH(x,del){return '<div class="row"><div><b>'+esc(x.c)+'</b><small>'+(x.t=='bud'?'বাজেট · ':'')+fdate(x.d)+'</small></div><div><span class="'+(x.t=='bud'?'b':x.t=='inc'?'i':'e')+'">'+(x.t=='bud'?'':x.t=='inc'?'+':'−')+bn(x.a)+'</span> '+(del?'<button class="edit" data-eid="'+x.id+'" title="এডিট">✎</button><button class="del" data-id="'+x.id+'" title="মুছুন">✕</button>':'')+'</div></div>'}
 function render(){
  var b=total();$('bal').textContent=money(b);$('bal').style.color=b<0?'#d63d4a':'#14733d';
- var r=data.slice().sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id-a.id}).slice(0,10);
- $('recent').innerHTML=r.length?r.map(function(x){return rowH(x,true)}).join(''):'<div class="empty">এখনো কোনো এন্ট্রি নেই</div>';
- report();
+ var ck=ymKey(new Date().getFullYear(),new Date().getMonth()),cc=closed.indexOf(ck)>=0;
+ var r=data.filter(function(x){return x.d.slice(0,7)==ck}).sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id-a.id});
+ $('recent').innerHTML=(cc?'<div class="badge">এই মাস ক্লোজড ✓</div>':'')+(r.length?r.map(function(x){return rowH(x,!cc)}).join(''):'<div class="empty">এই মাসে এখনো কোনো এন্ট্রি নেই</div>');
+ monthView();report();
 }
 function report(){
  var f=$('from').value,t=$('to').value;
@@ -200,9 +248,39 @@ function report(){
  $('list').innerHTML=L.length?L.map(function(x){return rowH(x,false)}).join(''):'<div class="empty">এই সময়ে কোনো এন্ট্রি নেই</div>';
 }
 function range(off){var n=new Date();$('from').value=ymd(new Date(n.getFullYear(),n.getMonth()+off,1));$('to').value=ymd(new Date(n.getFullYear(),n.getMonth()+off+1,0))}
-function tab(n){$('p1').classList.toggle('hide',n!=1);$('p2').classList.toggle('hide',n!=2);$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2)}
+function tab(n){$('p1').classList.toggle('hide',n!=1);$('p2').classList.toggle('hide',n!=2);$('p3').classList.toggle('hide',n!=3);$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2);$('t3').classList.toggle('on',n==3);if(n==3)monthView()}
+function monthView(){
+ var key=ymKey(mY,mM),start=key+'-01',op=0,i=0,e=0,bg=0,L=[];
+ data.forEach(function(x){if(x.d<start){if(x.t=='inc')op+=x.a;else if(x.t=='exp')op-=x.a}else if(x.d.slice(0,7)==key){L.push(x);if(x.t=='inc')i+=x.a;else if(x.t=='exp')e+=x.a;else bg+=x.a}});
+ var cl=op+i-e,isC=closed.indexOf(key)>=0,nk=ymKey(new Date().getFullYear(),new Date().getMonth());
+ $('mlab').textContent=MN[mM]+' '+bn(mY).replace(/,/g,'');
+ $('mbadge').innerHTML=isC?'<div class="badge">ক্লোজড ✓</div>':'';
+ $('msum').innerHTML='<div class="row"><span>ওপেনিং ব্যালেন্স</span><b>'+money(op)+'</b></div><div class="row"><span>মোট আয়</span><b class="i">'+money(i)+'</b></div><div class="row"><span>মোট ব্যয়</span><b class="e">'+money(e)+'</b></div>'+(bg?'<div class="row"><span>বাজেট</span><span><b class="b">'+money(bg)+'</b> <small>'+(e>bg?money(e-bg)+' বেশি':'বাকি '+money(bg-e))+'</small></span></div>':'')+'<div class="row big"><span>ক্লোজিং ব্যালেন্স</span><span>'+money(cl)+'</span></div>';
+ var fut=key>nk;$('mclose').classList.toggle('hide',fut);
+ $('mclose').textContent=isC?'আবার খুলুন':'এই মাস ক্লোজ করুন';
+ L.sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id-a.id});
+ $('mlist').innerHTML=L.length?L.map(function(x){return rowH(x,!isC)}).join(''):'<div class="empty">এই মাসে কোনো এন্ট্রি নেই</div>'}
+var cpend=false;
+$('mclose').onclick=function(){
+ var key=ymKey(mY,mM),idx=closed.indexOf(key);
+ if(idx>=0){closed.splice(idx,1);saveC();cpend=false;render();return}
+ if(!cpend){cpend=true;$('mclose').textContent='নিশ্চিত? ক্লোজ করুন ✓';setTimeout(function(){if(cpend){cpend=false;monthView()}},3500);return}
+ cpend=false;closed.push(key);saveC();render()};
+$('mp').onclick=function(){mM--;if(mM<0){mM=11;mY--}cpend=false;monthView()};
+$('mn').onclick=function(){mM++;if(mM>11){mM=0;mY++}cpend=false;monthView()};
+var bpend=false;
+$('bkc').onclick=function(){var t=JSON.stringify({v:1,data:data,closed:closed,name:uname});$('bk').value=t;$('bk').select();bpend=false;
+ var ok=function(){$('bkn').textContent='কপি হয়েছে। Notes বা WhatsApp এ পেস্ট করে সেভ রাখুন।'},no=function(){$('bkn').textContent='লেখাটা সিলেক্ট হয়েছে, কপি করে সেভ রাখুন।'};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no()}catch(e){no()}};
+$('bkr').onclick=function(){var o;try{o=JSON.parse($('bk').value)}catch(e){o=null}
+ if(Array.isArray(o))o={data:o};
+ if(!o||!Array.isArray(o.data)||o.data.some(function(x){return !x||!x.d||!(x.a>=0)||!x.c||!TN[x.t]})){bpend=false;$('bkn').textContent='ব্যাকআপের লেখা ঠিক নয়। পুরোটা কপি করে পেস্ট করুন।';return}
+ if(!bpend){bpend=true;$('bkn').textContent='বর্তমান ডেটা মুছে ব্যাকআপের ডেটা বসবে। নিশ্চিত হলে আবার চাপুন।';return}
+ bpend=false;data=o.data.map(function(x,k){x.id=x.id||Date.now()+k;return x});closed=Array.isArray(o.closed)?o.closed:[];
+ if(typeof o.name=='string'){uname=o.name.slice(0,30);try{localStorage.setItem('hisabei_name',uname)}catch(e){}renderName()}
+ save();saveC();render();$('bkn').textContent='ফিরিয়ে আনা হয়েছে ✓'};
 $('bb').onclick=function(){setType('bud')};$('bi').onclick=function(){setType('inc')};$('be').onclick=function(){setType('exp')};
-$('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};
+$('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};$('t3').onclick=function(){tab(3)};
 $('thism').onclick=function(){range(0);showRep()};$('lastm').onclick=function(){range(-1);showRep()};
 $('from').onchange=function(){$('out').classList.add('hide')};$('to').onchange=function(){$('out').classList.add('hide')};
 var editId=null;
@@ -211,14 +289,18 @@ $('add').onclick=function(){
  var c=$('cat').value.trim(),a=parseFloat($('amt').value),d=$('dt').value||today();
  if(!c){$('cat').focus();return}
  if(!(a>0)){$('amt').focus();return}
+ var CM='এই মাস ক্লোজড। মাস ট্যাব থেকে আবার খুলে তারপর যোগ করুন।';
+ if(isClosed(d)){msg(CM);return}
+ var nk=ymKey(new Date().getFullYear(),new Date().getMonth()),info=d.slice(0,7)!=nk?'এন্ট্রিটি '+MN[+d.slice(5,7)-1]+' মাসে যোগ হয়েছে, মাস ট্যাবে দেখুন।':'';
  if(editId!=null){
   var it=data.find(function(x){return x.id===editId});
+  if(it&&isClosed(it.d)){msg(CM);return}
   if(it){it.t=type;it.c=c;it.a=a;it.d=d}
-  save();resetForm();render();return}
+  save();resetForm();msg(info,1);render();return}
  data.push({id:Date.now(),t:type,c:c,a:a,d:d});save();
- resetForm();render();$('cat').focus()};
+ resetForm();msg(info,1);render();$('cat').focus()};
 function startEdit(id){
- var it=data.find(function(x){return x.id===id});if(!it)return;
+ var it=data.find(function(x){return x.id===id});if(!it||isClosed(it.d))return;tab(1);
  editId=id;setType(it.t);$('cat').value=it.c;$('amt').value=it.a;$('dt').value=it.d;
  $('add').textContent='✓';$('add').title='আপডেট করুন';
  $('cat').scrollIntoView({behavior:'smooth',block:'center'});$('cat').focus()};
@@ -238,16 +320,18 @@ $('show').onclick=showRep;
 $('dlh').onclick=function(){report();saveFile('hisaber-khata-'+(cur.f||'all')+'_'+(cur.t||'all')+'.html',stmtHTML())};
 $('dlc').onclick=function(){report();saveFile('hisaber-khata-'+(cur.f||'all')+'_'+(cur.t||'all')+'.csv',csv())};
 var pend=null;
-$('recent').onclick=function(ev){
+var listClick=function(ev){
  var eb=ev.target.closest?ev.target.closest('.edit'):null;
  if(eb){startEdit(Number(eb.getAttribute('data-eid')));return}
  var bt=ev.target.closest?ev.target.closest('.del'):null;if(!bt)return;
  var id=bt.getAttribute('data-id');
  if(editId!=null&&String(editId)===id)resetForm();
+ var di=data.find(function(x){return String(x.id)===id});if(di&&isClosed(di.d))return;
  if(pend===id){data=data.filter(function(x){return String(x.id)!==id});pend=null;save();render();return}
  pend=id;render();var nb=document.querySelector('.del[data-id="'+id+'"]');
  if(nb){nb.textContent='মুছবেন? ✓';nb.style.color='#c8453b';nb.style.fontWeight='700';nb.style.fontSize='.85rem'}
  setTimeout(function(){if(pend===id){pend=null;render()}},3500)};
+$('recent').onclick=listClick;$('mlist').onclick=listClick;
 var uname='';try{uname=localStorage.getItem('hisabei_name')||''}catch(e){}
 function renderName(){$('unt').textContent=uname?'স্বাগতম, '+uname:'নাম যোগ করুন'}
 function editName(){$('unf').classList.remove('hide');$('uname').classList.add('hide');$('uni').value=uname;$('uni').focus()}
@@ -256,6 +340,29 @@ function saveName(){uname=$('uni').value.trim().slice(0,30);try{localStorage.set
 $('unt').onclick=editName;$('une').onclick=editName;$('unb').onclick=saveName;
 $('uni').onkeydown=function(e){if(e.key=='Enter')saveName()};
 renderName();
+
+function openCal(inp){
+ var v=inp.value||today(),p=v.split('-'),y=+p[0],m=+p[1]-1;
+ var ov=document.createElement('div');ov.className='cal';
+ function close(){ov.remove()}
+ function pick(val){inp.value=val;close();inp.dispatchEvent(new Event('change'))}
+ function draw(){
+  var first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),h='';
+  ['র','সো','ম','বু','বৃ','শু','শ'].forEach(function(w){h+='<span>'+w+'</span>'});
+  for(var k=0;k<first;k++)h+='<span></span>';
+  for(var d=1;d<=dim;d++){var iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+   h+='<button data-d="'+iso+'" class="'+(iso==today()?'td ':'')+(iso==inp.value?'sel':'')+'">'+bn(d)+'</button>'}
+  ov.innerHTML='<div class="cal-box"><div class="cal-h"><button data-n="-1">◀</button><b>'+MN[m]+' '+bn(y).replace(/,/g,'')+'</b><button data-n="1">▶</button></div><div class="cal-g">'+h+'</div><div class="cal-f"><button data-t="1">আজ</button>'+(inp.id!='dt'?'<button data-c="1">মুছুন</button>':'')+'<button data-x="1">বন্ধ</button></div></div>'}
+ ov.onclick=function(ev){var t=ev.target;
+  if(t===ov){close();return}
+  if(!t.closest)return;var b=t.closest('button');if(!b)return;
+  if(b.dataset.d){pick(b.dataset.d);return}
+  if(b.dataset.n){m+=+b.dataset.n;if(m<0){m=11;y--}if(m>11){m=0;y++}draw();return}
+  if(b.dataset.t){pick(today());return}
+  if(b.dataset.c){pick('');return}
+  if(b.dataset.x)close()};
+ draw();document.body.appendChild(ov)}
+['dt','from','to'].forEach(function(id){$(id).onclick=function(){openCal(this)}});
 setType('inc');$('dt').value=today();range(0);render();
 </script>
 </body>
