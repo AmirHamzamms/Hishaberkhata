@@ -195,7 +195,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid #bcd7c6;border-radius
         <h3>বিস্তারিত স্টেটমেন্ট</h3><div id="list"></div>
         <div id="dlbox">
           <div class="dates"><button class="pbtn" id="dlh">স্টেটমেন্ট সেভ করুন</button><button class="pbtn" id="dlc">CSV সেভ (Excel)</button></div>
-          <button class="pbtn" onclick="window.print()">প্রিন্ট / PDF সেভ</button>
+          <button class="pbtn" id="prt">প্রিন্ট / PDF সেভ</button>
           <div id="dlnote" style="font-size:.75rem;color:#7d5a9e;margin-top:6px">"প্রিন্ট / PDF সেভ" চেপে প্রিন্টার হিসেবে "Save as PDF" বেছে নিলে সরাসরি PDF হবে।</div>
         </div>
       </div>
@@ -283,8 +283,11 @@ $('bb').onclick=function(){setType('bud')};$('bi').onclick=function(){setType('i
 $('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};$('t3').onclick=function(){tab(3)};
 $('thism').onclick=function(){range(0);showRep()};$('lastm').onclick=function(){range(-1);showRep()};
 $('from').onchange=function(){$('out').classList.add('hide')};$('to').onchange=function(){$('out').classList.add('hide')};
-var editId=null;
-function resetForm(){editId=null;$('add').textContent='+';$('add').title='যোগ করুন';$('cat').value='';$('amt').value='';$('dt').value=today()}
+var editId=null,selDate=today(),lastDay=today();
+function resetForm(){editId=null;$('add').textContent='+';$('add').title='যোগ করুন';$('cat').value='';$('amt').value='';$('dt').value=selDate}
+$('dt').addEventListener('change',function(){selDate=this.value||today()});
+function checkDay(){var t=today();if(t!=lastDay){lastDay=t;selDate=t;if(editId==null)$('dt').value=t;render()}}
+setInterval(checkDay,30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)checkDay()});window.addEventListener('focus',checkDay);
 $('add').onclick=function(){
  var c=$('cat').value.trim(),a=parseFloat($('amt').value),d=$('dt').value||today();
  if(!c){$('cat').focus();return}
@@ -310,7 +313,12 @@ function stmtHTML(){var c=cur;
  var rows=c.L.map(function(x){return '<tr><td>'+fdate(x.d)+'</td><td>'+esc(x.c)+'</td><td>'+TN[x.t]+'</td><td style="text-align:right;color:'+(x.t=='bud'?'#2f6fb5':x.t=='inc'?'#0b8f4d':'#d63d4a')+'">'+(x.t=='bud'?'':x.t=='inc'?'+':'−')+bn(x.a)+'</td></tr>'}).join('');
  return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হিসাবের খাতা – স্টেটমেন্ট</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet"><style>body{font-family:"Noto Sans Bengali",Kalpurush,Nikosh,sans-serif;max-width:720px;margin:20px auto;padding:0 14px;color:#14733d}h1{margin:0}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}th{background:#eaf7ef}.s{display:flex;gap:10px;margin:12px 0}.s div{flex:1;background:#f1f5f2;padding:8px;border-radius:8px;text-align:center}</style></head><body><h1>হিসাবের খাতা</h1>'+(uname?'<p>নাম: '+esc(uname)+'</p>':'')+'<p>স্টেটমেন্ট: '+fd(c.f)+' থেকে '+fd(c.t)+'</p><div class="s"><div>বাজেট<br><b>'+money(c.bg)+'</b></div><div>মোট আয়<br><b>'+money(c.i)+'</b></div><div>মোট ব্যয়<br><b>'+money(c.e)+'</b></div><div>সঞ্চয়<br><b>'+money(c.i-c.e)+'</b></div></div><table><tr><th>তারিখ</th><th>খাত</th><th>ধরন</th><th style="text-align:right">টাকা</th></tr>'+rows+'</table></body></html>'}
 function csv(){return '\uFEFF'+'তারিখ,ধরন,খাত,পরিমাণ\n'+cur.L.map(function(x){return [x.d,TN[x.t],'"'+String(x.c).replace(/"/g,'""')+'"',x.a].join(',')}).join('\n')}
+function isNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 function saveFile(name,data){
+ var P=window.Capacitor&&Capacitor.Plugins;
+ if(isNative()&&P&&P.Filesystem&&P.Share){
+  P.Filesystem.writeFile({path:name,data:data,directory:'CACHE',encoding:'utf8'}).then(function(r){return P.Share.share({title:name,url:r.uri,dialogTitle:'সেভ বা শেয়ার করুন'})}).catch(function(e){if(!e||!/cancel/i.test(String(e.message||e)))alert('ফাইল সেভ করা যায়নি: '+(e&&e.message||e))});
+  return}
  var type=/\.csv$/.test(name)?'text/csv;charset=utf-8':'text/html;charset=utf-8';
  var u=URL.createObjectURL(new Blob([data],{type:type}));
  var l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();
@@ -319,6 +327,7 @@ function showRep(){report();$('out').classList.remove('hide')}
 $('show').onclick=showRep;
 $('dlh').onclick=function(){report();saveFile('hisaber-khata-'+(cur.f||'all')+'_'+(cur.t||'all')+'.html',stmtHTML())};
 $('dlc').onclick=function(){report();saveFile('hisaber-khata-'+(cur.f||'all')+'_'+(cur.t||'all')+'.csv',csv())};
+$('prt').onclick=function(){report();if(window.AndroidPrint){AndroidPrint.print(stmtHTML().replace(/<link[^>]*>/g,''),'hisaber-khata-statement')}else window.print()};
 var pend=null;
 var listClick=function(ev){
  var eb=ev.target.closest?ev.target.closest('.edit'):null;
