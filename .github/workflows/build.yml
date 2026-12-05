@@ -19,6 +19,11 @@ jobs:
       - run: npx cap add android
       - run: npx @capacitor/assets generate --android || true
       - run: npx cap sync android
+      - name: Fixed signing key and version
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
